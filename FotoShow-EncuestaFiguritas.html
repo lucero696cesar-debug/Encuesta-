@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Para ti 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose: #e8547a;
+    --blush: #f9c6d0;
+    --deep: #2d1a25;
+    --cream: #fff5f7;
+    --gold: #e2a96f;
+  }
+
+  body {
+    background: var(--deep);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--cream);
+  }
+
+  /* Floating hearts background */
+  .hearts-bg {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .heart-float {
+    position: absolute;
+    bottom: -40px;
+    font-size: 1.2rem;
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.2; }
+    100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+  }
+
+  /* Screen manager */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Typography */
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.9rem, 6vw, 2.6rem);
+    line-height: 1.3;
+    color: var(--blush);
+    margin-bottom: 12px;
+  }
+  h1 em { color: var(--gold); font-style: italic; }
+  p {
+    font-size: clamp(0.95rem, 3.5vw, 1.1rem);
+    line-height: 1.8;
+    color: #e8c8d4;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  /* Input */
+  .input-wrap {
+    margin: 32px auto 0;
+    width: 100%;
+    max-width: 300px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2px solid var(--rose);
+    border-radius: 50px;
+    background: rgba(255,255,255,0.06);
+    color: var(--cream);
+    font-size: 1rem;
+    font-family: 'Lato', sans-serif;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  input[type="text"]::placeholder { color: rgba(255,255,255,0.3); }
+  input[type="text"]:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(226,169,111,0.15); }
+
+  /* Button */
+  .btn {
+    margin-top: 20px;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--rose), #c03060);
+    border: none;
+    border-radius: 50px;
+    color: #fff;
+    font-size: 1rem;
+    font-family: 'Lato', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(232,84,122,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-block;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn:hover  { box-shadow: 0 8px 30px rgba(232,84,122,0.55); transform: translateY(-2px); }
+
+  /* Error shake */
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-8px); }
+    40%      { transform: translateX(8px); }
+    60%      { transform: translateX(-6px); }
+    80%      { transform: translateX(6px); }
+  }
+  .error-msg {
+    color: #ff8fab;
+    font-size: 0.85rem;
+    margin-top: 10px;
+    min-height: 20px;
+    transition: opacity 0.3s;
+  }
+
+  /* Success badge */
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #2d8a5e, #1db87c);
+    color: #fff;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 50px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(29,184,124,0.35);
+    animation: popIn 0.5s cubic-bezier(.17,.67,.35,1.4);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  /* Divider */
+  .divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    margin: 20px auto;
+  }
+
+  /* Slider screen */
+  .slider-wrap {
+    width: 100%;
+    max-width: 320px;
+    margin: 36px auto 0;
+  }
+  .slider-track {
+    position: relative;
+    height: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: visible;
+  }
+  .slider-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #e8547a, #e2a96f);
+    width: 0%;
+    transition: width 0.15s ease;
+    box-shadow: 0 0 10px rgba(232,84,122,0.5);
+  }
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    margin: 0;
+    height: 30px;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    cursor: pointer;
+    margin-top: -8px;
+    transition: transform 0.2s;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 10px;
+    background: transparent;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    cursor: pointer;
+  }
+  .pct-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    color: var(--gold);
+    font-weight: 700;
+    min-height: 56px;
+    transition: all 0.3s;
+  }
+  .pct-label.boom {
+    font-size: 2rem;
+    color: #ff8fab;
+    animation: pulse 0.5s ease infinite alternate;
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.06); }
+  }
+
+  /* Message cards screen */
+  .cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    max-width: 360px;
+    margin-top: 28px;
+  }
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(232,84,122,0.25);
+    border-radius: 20px;
+    padding: 22px 20px;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideCard 0.6s ease forwards;
+  }
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.4s; }
+  .card:nth-child(3) { animation-delay: 0.7s; }
+  @keyframes slideCard {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card-icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .card p { font-size: 0.95rem; color: #e8c8d4; max-width: none; }
+
+  /* Final screen */
+  .final-heart {
+    font-size: 5rem;
+    animation: heartbeat 1.2s ease-in-out infinite;
+    display: block;
+    margin-bottom: 20px;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14%      { transform: scale(1.15); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.1); }
+    70%      { transform: scale(1); }
+  }
+  .final-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    color: var(--gold);
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+  .sparkles {
+    font-size: 1.4rem;
+    letter-spacing: 8px;
+    margin: 14px 0;
+    opacity: 0.7;
+  }
+
+  /* Dancing dog sticker */
+  .dog-sticker {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .dog-bubble {
+    background: linear-gradient(135deg, #ff85a1, #e8547a);
+    color: #fff;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    padding: 10px 20px;
+    border-radius: 20px 20px 20px 4px;
+    box-shadow: 0 4px 16px rgba(232,84,122,0.4);
+    position: relative;
+    margin-bottom: 8px;
+    animation: bubblePop 0.6s cubic-bezier(.17,.67,.35,1.4) 0.3s both;
+  }
+  @keyframes bubblePop {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .dog-canvas-wrap {
+    animation: dogEntrance 0.7s cubic-bezier(.17,.67,.35,1.4) 0.1s both;
+  }
+  @keyframes dogEntrance {
+    from { transform: scale(0) rotate(-15deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg);   opacity: 1; }
+  }
+  canvas#dogCanvas {
+    display: block;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+    box-shadow: 0 6px 28px rgba(232,84,122,0.3);
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ══════════ SCREEN 1: Name ══════════ -->
+<div class="screen active" id="s1">
+  <h1>Antes de comenzar…<br><em>¿Cómo te llamas?</em></h1>
+  <p>Escribe tu nombre y descubre algo muy especial preparado solo para ti 💌</p>
+  <div class="input-wrap">
+    <input type="text" id="nameInput" placeholder="Tu nombre aquí..." maxlength="30" autocomplete="off" />
+    <p class="error-msg" id="nameError"></p>
+    <button class="btn" onclick="checkName()">Siguiente ✨</button>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 2: Name correct ══════════ -->
+<div class="screen" id="s2">
+  <div class="badge">✓ ¡Acertaste!</div>
+  <h1>¡Hola,<br><em id="nameDisplay">Gissella</em>! 🌸</h1>
+  <div class="divider"></div>
+  <p>Sabía que eras tú. Solo alguien muy especial podría abrir esto.</p>
+  <button class="btn" style="margin-top:36px" onclick="goTo('s3')">Continuar 💕</button>
+</div>
+
+<!-- ══════════ SCREEN 3: Slider ══════════ -->
+<div class="screen" id="s3">
+  <h1>Segunda pregunta…</h1>
+  <p>¿Cuánto crees que te amo?<br>Mueve la barra y descúbrelo 💓</p>
+  <div class="slider-wrap">
+    <div class="pct-label" id="pctLabel">0%</div>
+    <div class="slider-track">
+      <div class="slider-fill" id="sliderFill"></div>
+    </div>
+    <input type="range" id="loveSlider" min="0" max="100" value="0" oninput="updateSlider(this.value)" />
+  </div>
+  <p id="sliderHint" style="margin-top:16px; font-size:0.85rem; color:#c99; min-height:24px;"></p>
+  <button class="btn" id="sliderBtn" style="margin-top:24px; display:none;" onclick="goTo('s4')">Siguiente 🌹</button>
+</div>
+
+<!-- ══════════ SCREEN 4: Slider correct ══════════ -->
+<div class="screen" id="s4">
+  <div class="badge">✓ ¡Correcto!</div>
+  <h1>¡Exactamente!<br><em>1.000.000%</em> 💛</h1>
+  <div class="divider"></div>
+  <p>Ningún número es suficientemente grande para medir lo que siento por ti. La respuesta correcta siempre será infinita. 🌌</p>
+  <button class="btn" style="margin-top:36px" onclick="goTo('s5')">Y hay más… 💌</button>
+</div>
+
+<!-- ══════════ SCREEN 5: Message cards ══════════ -->
+<div class="screen" id="s5">
+  <h1>Hay algo que<br><em>necesito decirte</em></h1>
+  <div class="cards-container" id="cardsContainer">
+    <div class="card">
+      <div class="card-icon">💬</div>
+      <p>Últimamente siento que no tenés ganas de que hablemos, y está bien. No te voy a presionar. Pero quiero que sepas que yo siempre estoy acá, al pendiente de ti, aunque no lo digas.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤍</div>
+      <p>Sin importar la distancia, el silencio o los días difíciles, nunca te voy a olvidar. Y nunca vas a dejar de ser importante para mí.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">✨</div>
+      <p>No importa lo que pase, siempre estaré al pendiente de ti. Nunca te olvides de eso. <strong style="color:var(--gold)">Nunca te olvides que te amo, muchísimo, muchísimo.</strong></p>
+    </div>
+  </div>
+  <button class="btn" style="margin-top:32px" onclick="goTo('s6')">Ver el final 💖</button>
+</div>
+
+<!-- ══════════ SCREEN 6: Final ══════════ -->
+<div class="screen" id="s6">
+  <span class="final-heart">💖</span>
+  <div class="final-title">Te amo,<br>mi princesita</div>
+  <div class="sparkles">✨ 🌹 ✨</div>
+  <p>Siempre, siempre, siempre.<br>No lo olvides nunca.</p>
+  <div class="divider" style="margin-top:28px;"></div>
+  <p style="font-size:0.85rem; color:#c09; margin-top:12px;">Con todo mi amor, para ti 💕</p>
+
+  <!-- Dancing dog sticker -->
+  <div class="dog-sticker">
+    <div class="dog-bubble">🐾 Te extraño… ¡vuelve pronto! 🐾</div>
+    <div class="dog-canvas-wrap">
+      <canvas id="dogCanvas" width="160" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Floating hearts ──────────────────────────────
+  const heartsArr = ['💕','💗','💓','🌸','✨','💖','🌹','💞'];
+  const bg = document.getElementById('heartsBg');
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'heart-float';
+    el.textContent = heartsArr[Math.floor(Math.random() * heartsArr.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    el.style.animationDuration = (6 + Math.random() * 10) + 's';
+    el.style.animationDelay   = (Math.random() * 12) + 's';
+    bg.appendChild(el);
+  }
+
+  // ── Screen navigation ────────────────────────────
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  // ── Screen 1: name check ─────────────────────────
+  function checkName() {
+    const val = document.getElementById('nameInput').value.trim();
+    const err = document.getElementById('nameError');
+    const wrap = document.querySelector('.input-wrap');
+
+    const normalize = s => s.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+    if (normalize(val) === 'gissella') {
+      document.getElementById('nameDisplay').textContent = val;
+      goTo('s2');
+    } else if (val === '') {
+      err.textContent = 'Escribe tu nombre primero 🥺';
+      wrap.classList.add('shake');
+      setTimeout(() => wrap.classList.remove('shake'), 400);
+    } else {
+      err.textContent = '¡Mmm, ese no es el nombre! Inténtalo de nuevo 😉';
+      wrap.classList.add('shake');
+      setTimeout(() => wrap.classList.remove('shake'), 400);
+    }
+  }
+
+  document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkName();
+  });
+
+  // ── Dancing dog canvas animation ─────────────────
+  (function() {
+    const canvas = document.getElementById('dogCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    let t = 0;
+
+    function drawDog(t) {
+      ctx.clearRect(0, 0, W, H);
+
+      const bounce = Math.sin(t * 0.12) * 5;
+      const sway   = Math.sin(t * 0.09) * 6;
+      const wiggle = Math.sin(t * 0.18) * 12;
+
+      ctx.save();
+      ctx.translate(W / 2 + sway, H / 2 + bounce);
+
+      // Shadow
+      ctx.save();
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 24, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- Body ---
+      ctx.fillStyle = '#c8884a';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 22, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- Belly patch ---
+      ctx.fillStyle = '#f0c88a';
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 12, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- Left arm (dancing up) ---
+      ctx.save();
+      ctx.rotate((-0.7 + Math.sin(t * 0.12) * 0.35));
+      ctx.fillStyle = '#c8884a';
+      ctx.beginPath();
+      ctx.ellipse(-22, 4, 7, 14, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      // paw
+      ctx.fillStyle = '#b06030';
+      ctx.beginPath();
+      ctx.ellipse(-27, -6, 5, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- Right arm (dancing down) ---
+      ctx.save();
+      ctx.rotate((0.7 - Math.sin(t * 0.12) * 0.35));
+      ctx.fillStyle = '#c8884a';
+      ctx.beginPath();
+      ctx.ellipse(22, 4, 7, 14, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      // paw
+      ctx.fillStyle = '#b06030';
+      ctx.beginPath();
+      ctx.ellipse(27, -6, 5, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- Left leg ---
+      ctx.save();
+      ctx.rotate(Math.sin(t * 0.14) * 0.25);
+      ctx.fillStyle = '#c8884a';
+      ctx.beginPath();
+      ctx.ellipse(-11, 28, 7, 13, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#b06030';
+      ctx.beginPath();
+      ctx.ellipse(-13, 39, 8, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- Right leg ---
+      ctx.save();
+      ctx.rotate(-Math.sin(t * 0.14) * 0.25);
+      ctx.fillStyle = '#c8884a';
+      ctx.beginPath();
+      ctx.ellipse(11, 28, 7, 13, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#b06030';
+      ctx.beginPath();
+      ctx.ellipse(13, 39, 8, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- Tail (waggling) ---
+      ctx.save();
+      ctx.strokeStyle = '#c8884a';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      const tailWag = Math.sin(t * 0.22) * 30;
+      ctx.beginPath();
+      ctx.moveTo(20, 5);
+      ctx.quadraticCurveTo(38, -5 + tailWag * 0.3, 34, -14 + tailWag * 0.6);
+      ctx.stroke();
+      ctx.restore();
+
+      // --- Head ---
+      ctx.fillStyle = '#c8884a';
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 20, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- Ears ---
+      // Left ear (floppy, animated)
+      ctx.save();
+      ctx.rotate(-0.2 + Math.sin(t * 0.1) * 0.12);
+      ctx.fillStyle = '#a06030';
+      ctx.beginPath();
+      ctx.ellipse(-16, -22, 8, 14, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // Right ear
+      ctx.save();
+      ctx.rotate(0.2 - Math.sin(t * 0.1) * 0.12);
+      ctx.fillStyle = '#a06030';
+      ctx.beginPath();
+      ctx.ellipse(16, -22, 8, 14, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // --- Face: muzzle ---
+      ctx.fillStyle = '#f0c88a';
+      ctx.beginPath();
+      ctx.ellipse(0, -8, 10, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // nose
+      ctx.fillStyle = '#3a1a0a';
+      ctx.beginPath();
+      ctx.ellipse(0, -11, 4, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // smile
+      ctx.strokeStyle = '#3a1a0a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, -7, 5, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      // tongue (panting)
+      const tongueOut = Math.abs(Math.sin(t * 0.08));
+      if (tongueOut > 0.3) {
+        ctx.fillStyle = '#e8547a';
+        ctx.beginPath();
+        ctx.ellipse(0, -3 + tongueOut * 3, 4, 5 * tongueOut, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // eyes (blinking)
+      const blink = (t % 80 < 4) ? 0.5 : 1;
+      [-7, 7].forEach(ex => {
+        ctx.fillStyle = '#1a0a00';
+        ctx.beginPath();
+        ctx.ellipse(ex, -18, 3.5, 3.5 * blink, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // shine
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.ellipse(ex + 1, -19, 1.2, 1.2 * blink, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // --- Notes (music) floating up ---
+      const notes = ['♪','♫'];
+      [{ x: -30, phase: 0 }, { x: 28, phase: 40 }].forEach(n => {
+        const ny = -30 - ((t * 0.5 + n.phase) % 50);
+        const alpha = 1 - ((t * 0.5 + n.phase) % 50) / 50;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.fillStyle = '#e2a96f';
+        ctx.font = 'bold 14px serif';
+        ctx.fillText(notes[n.phase % 2], n.x, ny);
+        ctx.restore();
+      });
+
+      ctx.restore();
+      t++;
+      requestAnimationFrame(drawDog.bind(null, t));
+    }
+
+    drawDog(0);
+  })();
+
+  // ── Screen 3: slider ─────────────────────────────
+  let sliderCorrect = false;
+  function updateSlider(val) {
+    const fill  = document.getElementById('sliderFill');
+    const label = document.getElementById('pctLabel');
+    const hint  = document.getElementById('sliderHint');
+    const btn   = document.getElementById('sliderBtn');
+
+    fill.style.width = val + '%';
+
+    if (val == 100) {
+      label.textContent = '1.000.000% 💥';
+      label.classList.add('boom');
+      hint.textContent = '¡Eso es! ¡Esa es la respuesta correcta! 🎉';
+      hint.style.color = '#7ef0b0';
+      btn.style.display = 'inline-block';
+      sliderCorrect = true;
+    } else {
+      label.textContent = val + '%';
+      label.classList.remove('boom');
+      btn.style.display = sliderCorrect ? 'inline-block' : 'none';
+      if (val == 0)        { hint.textContent = ''; hint.style.color = ''; }
+      else if (val < 50)   { hint.textContent = 'Sigue subiendo… 🌸'; hint.style.color = '#c99'; }
+      else if (val < 99)   { hint.textContent = '¡Casi! Un poquito más… 💕'; hint.style.color = '#f9c6d0'; }
+      else                 { hint.textContent = '¡Ya casi! 🔥'; hint.style.color = '#f9c6d0'; }
+    }
+  }
+</script>
+</body>
+</html>
